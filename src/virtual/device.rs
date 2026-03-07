@@ -1,12 +1,16 @@
+use std::collections::HashSet;
 use crate::r#virtual::uinput::{open_uinput, InputHandler};
 use anyhow::Result;
 use input_linux::sys::input_event;
 use input_linux::{EventKind, InputEvent, InputId, InputProperty, Key, KeyState, RelativeAxis};
 use std::io;
+use std::sync::Mutex;
 
 pub struct VirtualDevice {
     identifier: InputId,
     handler: InputHandler,
+    enabled_keys: Mutex<HashSet<u16>>,
+    enabled_axes: Mutex<HashSet<u16>>,
 }
 
 impl VirtualDevice {
@@ -26,6 +30,8 @@ impl VirtualDevice {
         Ok(Self {
             identifier: id,
             handler: device,
+            enabled_keys: Mutex::new(HashSet::new()),
+            enabled_axes: Mutex::new(HashSet::new()),
         })
     }
 
@@ -45,6 +51,15 @@ impl VirtualDevice {
     }
 
     pub fn send_key(&self, key: Key, state: KeyState) -> Result<()> {
+        // Check if the key was registered during setup
+        if let Ok(keys) = self.enabled_keys.lock() {
+            // If the key being sent has not been enabled
+            if !keys.contains(&(key as u16)) {
+                eprintln!("[WARNING] Attempted to send a Key {:?} (Code {}) that has not been enabled", key, key as u16);
+                return Ok(());
+            }
+        }
+
         // Create the input event
         let event = InputEvent {
             kind: EventKind::Key,
@@ -59,6 +74,15 @@ impl VirtualDevice {
     }
 
     pub fn send_relative(&self, axis: RelativeAxis, value: i32) -> Result<()> {
+        // Check if the axis was registered during setup
+        if let Ok(axes) = self.enabled_axes.lock() {
+            // If the key being sent has not been enabled
+            if !axes.contains(&(axis as u16)) {
+                eprintln!("[WARNING] Attempted to send a RelativeAxis {:?} (Code {}) that has not been enabled", axis, axis as u16);
+                return Ok(());
+            }
+        }
+
         let event = InputEvent {
             kind: EventKind::Relative,
             code: axis as u16,
@@ -96,11 +120,21 @@ impl VirtualDevice {
     }
 
     pub fn enable_key_press(&self, key: Key) -> io::Result<()> {
+        // Record that this key has been enabled
+        if let Ok(mut keys) = self.enabled_keys.lock() {
+            keys.insert(key as u16);
+        }
+
         // Enable a key event for the virtual device
         self.handler.set_keybit(key)
     }
 
     pub fn enable_mouse_axis(&self, axis: RelativeAxis) -> io::Result<()> {
+        // Record that this axis has been enabled
+        if let Ok(mut axes) = self.enabled_axes.lock() {
+            axes.insert(axis as u16);
+        }
+
         // Enable a mouse move event for the virtual device
         self.handler.set_relbit(axis)
     }
