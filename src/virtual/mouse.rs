@@ -39,11 +39,17 @@ impl VirtualMouse {
     }
 
     pub fn click_tap(&self, key: Key) -> Result<()> {
+        // Hold the key down for 50ms
+        self.click_hold(key, 50)?;
+        Ok(())
+    }
+
+    pub fn click_hold(&self, key: Key, duration_ms: u64) -> Result<()> {
         // Send the click down event
         self.click_down(key)?;
 
         // Wait to described delay in ms
-        sleep(50);
+        sleep(duration_ms);
 
         // Send the click up event
         self.click_release(key)?;

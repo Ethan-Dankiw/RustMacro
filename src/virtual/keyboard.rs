@@ -35,6 +35,12 @@ impl VirtualKeyboard {
         Ok(Self { device: keyboard })
     }
 
+    pub fn key_tap(&self, key: Key) -> Result<()> {
+        // Hold the key down for 50ms
+        self.key_hold(key, 50)?;
+        Ok(())
+    }
+
     pub fn key_hold(&self, key: Key, duration_ms: u64) -> Result<()> {
         // Send the key down event
         self.key_down(key)?;
