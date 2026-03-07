@@ -1,8 +1,9 @@
-use std::collections::HashSet;
+use crate::r#virtual::stringify_key_state;
 use crate::r#virtual::uinput::{open_uinput, InputHandler};
 use anyhow::Result;
 use input_linux::sys::input_event;
 use input_linux::{EventKind, InputEvent, InputId, InputProperty, Key, KeyState, RelativeAxis};
+use std::collections::HashSet;
 use std::io;
 use std::sync::Mutex;
 
@@ -55,7 +56,7 @@ impl VirtualDevice {
         if let Ok(keys) = self.enabled_keys.lock() {
             // If the key being sent has not been enabled
             if !keys.contains(&(key as u16)) {
-                eprintln!("[WARNING] Attempted to send a Key {:?} (Code {}) that has not been enabled", key, key as u16);
+                eprintln!("[WARNING] Failed to send {:?} {} as the key has not been enabled", key, stringify_key_state(state));
                 return Ok(());
             }
         }
@@ -78,7 +79,7 @@ impl VirtualDevice {
         if let Ok(axes) = self.enabled_axes.lock() {
             // If the key being sent has not been enabled
             if !axes.contains(&(axis as u16)) {
-                eprintln!("[WARNING] Attempted to send a RelativeAxis {:?} (Code {}) that has not been enabled", axis, axis as u16);
+                eprintln!("[WARNING] Failed to send {:?} {} as the axis has not been enabled", axis, value);
                 return Ok(());
             }
         }
