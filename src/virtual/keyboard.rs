@@ -23,6 +23,8 @@ impl VirtualKeyboard {
         keyboard.enable_key_press(Key::A)?;
         keyboard.enable_key_press(Key::S)?;
         keyboard.enable_key_press(Key::D)?;
+        keyboard.enable_key_press(Key::Num5)?;
+        keyboard.enable_key_press(Key::Num6)?;
 
         // Enable the macro toggle keybind
         keyboard.enable_key_press(Key::F5)?;
