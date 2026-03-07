@@ -11,6 +11,7 @@ use crate::config::Config;
 use crate::engine::engine::MacroEngine;
 use crate::r#macro::registry::MacroRegistry;
 use crate::r#macro::scripts::animation_cancel::AnimationCancelMacro;
+use crate::r#macro::scripts::upgrade_drawer::UpgradeDrawerMacro;
 use crate::r#macro::scripts::gamble_coins::GambleCoinsMacro;
 use crate::r#macro::scripts::skull_caverns::SkullCavernsMacro;
 use crate::r#macro::scripts::tree_break::BreakTreeMacro;
@@ -156,6 +157,7 @@ fn create_and_load_macro_registry() -> MacroRegistry {
     // Register the macros
     macro_registry.register(Arc::new(AnimationCancelMacro));
     macro_registry.register(Arc::new(BreakTreeMacro));
+    macro_registry.register(Arc::new(UpgradeDrawerMacro));
     macro_registry.register(Arc::new(SkullCavernsMacro));
     macro_registry.register(Arc::new(GambleCoinsMacro));
 
