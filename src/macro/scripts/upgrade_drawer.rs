@@ -21,7 +21,7 @@ impl GenericMacro for UpgradeDrawerMacro {
     fn execute(&self, keyboard_ref: KeyboardRef, mouse_ref: MouseRef) -> Result<()> {
         // Select slot 5
         if let Ok(keyboard) = keyboard_ref.lock() {
-            keyboard.key_hold(Key::A, 100)?;
+            keyboard.key_hold(Key::Num5, 100)?;
         }
 
         // Wait a bit for the key to be pressed
