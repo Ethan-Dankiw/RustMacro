@@ -11,7 +11,7 @@ impl GenericMacro for GambleCoinsMacro {
     }
 
     fn trigger_key(&self) -> Key {
-        Key::F24
+        Key::F15
     }
 
     fn action_type(&self) -> MacroAction {
