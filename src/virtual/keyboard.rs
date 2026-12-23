@@ -37,6 +37,7 @@ impl VirtualKeyboard {
         Ok(Self { device: keyboard })
     }
 
+    #[allow(dead_code)] // Not used by any macro yet
     pub fn key_tap(&self, key: Key) -> Result<()> {
         // Hold the key down for 50ms
         self.key_hold(key, 50)?;
